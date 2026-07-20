@@ -50,7 +50,6 @@
           "color": "#4F8EF7"
         }
       ],
-      "expo-status-bar",
       [
         "expo-splash-screen",
         {

@@ -6,18 +6,15 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0F1117"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.aclera.rtotracker",
       "infoPlist": {
         "NSLocationAlwaysAndWhenInUseUsageDescription": "RTO Tracker uses your location to remind you to badge in when you're near the office.",
         "NSLocationWhenInUseUsageDescription": "RTO Tracker uses your location to remind you to badge in when you're near the office.",
-        "UIBackgroundModes": ["location"]
+        "UIBackgroundModes": [
+          "location"
+        ]
       }
     },
     "android": {
@@ -51,6 +48,15 @@
         {
           "icon": "./assets/icon.png",
           "color": "#4F8EF7"
+        }
+      ],
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0F1117"
         }
       ]
     ]

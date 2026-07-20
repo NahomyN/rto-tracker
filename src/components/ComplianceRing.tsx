@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { ComplianceStatus } from '../types';
-import { getUrgencyLevel } from '../utils/compliance';
+import { getUrgencyLevel } from '../domain/compliance';
 import { COLORS, FONT } from '../constants/theme';
 
 interface Props {

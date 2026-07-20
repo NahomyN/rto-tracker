@@ -4,9 +4,12 @@ export interface BadgeIn {
   timestamp: number; // when the badge-in was recorded
 }
 
+export type WindowMode = 'rolling' | 'schedule';
+
 export interface AppSettings {
   requiredDays: number; // days required in the window (default: 20)
   windowWeeks: number; // rolling window size in weeks (default: 13)
+  windowMode: WindowMode; // 'rolling' = last N weeks ending today; 'schedule' = fixed window of the next deliberation cycle
   deliberationIntervalWeeks: number; // how often deliberations happen (default: 6)
   nextDeliberationDate: string; // ISO date of next deliberation
   officeLocation?: {
@@ -29,6 +32,7 @@ export interface ComplianceStatus {
   weeksElapsedInWindow: number;
   weeksRemainingInWindow: number;
   currentPacePerWeek: number;
+  eligibleDaysRemaining: number; // eligible business days from tomorrow to the projection horizon
   projectedTotal: number;
   projectedCompliant: boolean;
   surplusDays: number; // positive = wiggle room, negative = deficit
@@ -37,6 +41,7 @@ export interface ComplianceStatus {
 export const DEFAULT_SETTINGS: AppSettings = {
   requiredDays: 20,
   windowWeeks: 13,
+  windowMode: 'rolling',
   deliberationIntervalWeeks: 4,
   nextDeliberationDate: '', // auto-populated from hardcoded schedule
   officeLocation: {

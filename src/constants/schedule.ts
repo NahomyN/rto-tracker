@@ -1,3 +1,5 @@
+import { toLocalDateString } from '../domain/dates';
+
 /**
  * Hardcoded deliberation schedule from the official RTO policy.
  * Each entry represents one compliance check cycle.
@@ -32,7 +34,7 @@ export const DELIBERATION_SCHEDULE: DeliberationEntry[] = [
 export function getNextScheduledDeliberation(
   fromDate: Date = new Date()
 ): DeliberationEntry | null {
-  const today = fromDate.toISOString().split('T')[0];
+  const today = toLocalDateString(fromDate);
   return DELIBERATION_SCHEDULE.find((entry) => entry.communication >= today) ?? null;
 }
 
@@ -66,6 +68,8 @@ export const EXCLUSION_ENTRIES: ExclusionEntry[] = [
   { start: '2026-11-23', end: '2026-11-27', label: 'Thanksgiving Week', type: 'closure' },
 ];
 
+// Sanctioned toISOString exception: operates only on self-constructed
+// UTC-midnight dates (never device-local "now"), so it is timezone-independent.
 function toUTCDateString(d: Date): string {
   return d.toISOString().split('T')[0];
 }

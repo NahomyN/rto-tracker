@@ -63,6 +63,43 @@ export default function SettingsScreen({ settings, onSave }: Props) {
       </View>
 
       <View style={styles.field}>
+        <Text style={styles.label}>Window mechanics</Text>
+        <View style={styles.segmentRow}>
+          <TouchableOpacity
+            style={[styles.segment, draft.windowMode !== 'schedule' && styles.segmentActive]}
+            onPress={() => update({ windowMode: 'rolling' })}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                draft.windowMode !== 'schedule' && styles.segmentTextActive,
+              ]}
+            >
+              Rolling
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.segment, draft.windowMode === 'schedule' && styles.segmentActive]}
+            onPress={() => update({ windowMode: 'schedule' })}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                draft.windowMode === 'schedule' && styles.segmentTextActive,
+              ]}
+            >
+              Official schedule
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.hint}>
+          Rolling: the last {draft.windowWeeks} weeks ending today. Official schedule: the fixed
+          attendance window of the next deliberation cycle. Check which one your policy actually
+          uses.
+        </Text>
+      </View>
+
+      <View style={styles.field}>
         <Text style={styles.label}>Deliberation interval (weeks)</Text>
         <TextInput
           style={styles.input}
@@ -158,6 +195,31 @@ const styles = StyleSheet.create({
     fontSize: FONT.xs,
     color: COLORS.textMuted,
     marginTop: SPACING.xs,
+  },
+  segmentRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+  },
+  segmentActive: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primary + '22',
+  },
+  segmentText: {
+    color: COLORS.textMuted,
+    fontSize: FONT.sm,
+    fontWeight: '600',
+  },
+  segmentTextActive: {
+    color: COLORS.primary,
   },
   saveButton: {
     backgroundColor: COLORS.primary,

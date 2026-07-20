@@ -1,13 +1,16 @@
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { AppSettings } from '../types';
-import { hasBadgeInForDate, toDateString } from '../utils/compliance';
+import { hasBadgeInForDate } from '../domain/compliance';
+import { todayLocalString } from '../domain/dates';
 import { loadBadgeIns } from '../storage';
 
 // Configure notification handler
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
@@ -78,7 +81,7 @@ export async function stopGeofence(): Promise<void> {
  */
 export async function sendBadgeInReminder(): Promise<void> {
   const badgeIns = await loadBadgeIns();
-  const today = toDateString(new Date());
+  const today = todayLocalString();
 
   // Don't nag if already checked in today
   if (hasBadgeInForDate(badgeIns, today)) return;

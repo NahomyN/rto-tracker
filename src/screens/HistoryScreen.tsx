@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Calendar, DateData } from 'react-native-calendars';
 import { BadgeIn, AppSettings } from '../types';
-import { getWindowStart, generateId, toDateString } from '../utils/compliance';
+import { getWindowBounds, generateId } from '../domain/compliance';
+import { todayLocalString } from '../domain/dates';
 import { HOLIDAY_DATES, CLOSURE_DATES, isBlockedDate } from '../constants/schedule';
 import { COLORS, SPACING, FONT } from '../constants/theme';
 
@@ -19,8 +20,10 @@ export default function HistoryScreen({
   onAddBadgeIn,
   onRemoveBadgeIn,
 }: Props) {
-  const today = toDateString(new Date());
-  const windowStartStr = toDateString(getWindowStart(settings.windowWeeks));
+  const today = todayLocalString();
+  const bounds = getWindowBounds(settings);
+  const windowStartStr = bounds.startStr;
+  const windowEndStr = bounds.endStr;
 
   const badgeInMap = useMemo(() => {
     const map: Record<string, BadgeIn> = {};
@@ -31,8 +34,8 @@ export default function HistoryScreen({
   }, [badgeIns]);
 
   const inWindowCount = useMemo(
-    () => badgeIns.filter((b) => b.date >= windowStartStr && b.date <= today && !isBlockedDate(b.date)).length,
-    [badgeIns, windowStartStr, today]
+    () => badgeIns.filter((b) => b.date >= windowStartStr && b.date <= windowEndStr && !isBlockedDate(b.date)).length,
+    [badgeIns, windowStartStr, windowEndStr, today]
   );
 
   const markedDates = useMemo(() => {
@@ -59,7 +62,7 @@ export default function HistoryScreen({
     // Mark badge-ins (overlay on top of exclusion marks if any)
     for (const b of badgeIns) {
       if (isBlockedDate(b.date)) continue; // skip holiday/weekend badge-ins
-      const inWindow = b.date >= windowStartStr && b.date <= today;
+      const inWindow = b.date >= windowStartStr && b.date <= windowEndStr;
       marks[b.date] = {
         ...marks[b.date],
         marked: true,
@@ -70,7 +73,7 @@ export default function HistoryScreen({
       };
     }
     return marks;
-  }, [badgeIns, windowStartStr, today]);
+  }, [badgeIns, windowStartStr, windowEndStr, today]);
 
   const handleDayPress = (day: DateData) => {
     if (day.dateString > today) return;

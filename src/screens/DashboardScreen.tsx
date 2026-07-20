@@ -6,12 +6,12 @@ import CheckInButton from '../components/CheckInButton';
 import { ComplianceStatus, BadgeIn, AppSettings } from '../types';
 import {
   calculateCompliance,
-  toDateString,
   hasBadgeInForDate,
   generateId,
   getUrgencyLevel,
   getRequiredPace,
-} from '../utils/compliance';
+} from '../domain/compliance';
+import { todayLocalString } from '../domain/dates';
 import { isBlockedDate } from '../constants/schedule';
 import { COLORS, SPACING, FONT } from '../constants/theme';
 
@@ -48,7 +48,7 @@ export default function DashboardScreen({
   const [loading, setLoading] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
 
-  const today = toDateString(new Date());
+  const today = todayLocalString();
   const alreadyCheckedIn = hasBadgeInForDate(badgeIns, today);
   const todayBlocked = isBlockedDate(today);
   const status = calculateCompliance(badgeIns, settings);
@@ -148,7 +148,11 @@ export default function DashboardScreen({
 
       {/* Window info */}
       <View style={styles.windowInfo}>
-        <Text style={styles.windowLabel}>13-Week Window</Text>
+        <Text style={styles.windowLabel}>
+          {settings.windowMode === 'schedule'
+            ? 'Official Policy Window'
+            : `${settings.windowWeeks}-Week Rolling Window`}
+        </Text>
         <Text style={styles.windowDates}>
           {status.windowStart} → {status.windowEnd}
         </Text>

@@ -1,0 +1,7 @@
+// Register background tasks BEFORE app loads
+import './src/services/backgroundTask';
+
+import { registerRootComponent } from 'expo';
+import App from './App';
+
+registerRootComponent(App);

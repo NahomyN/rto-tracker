@@ -1,7 +1,10 @@
 {
   "name": "rto-tracker",
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ]
   },
   "version": "1.0.0",
   "main": "index.ts",

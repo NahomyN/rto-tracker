@@ -203,7 +203,8 @@ describe('hasBadgeInForDate', () => {
 describe('hardening: deliberation boundary and forward projection', () => {
   test('selects the cycle whose communication date is today, even in the evening', () => {
     // 9 PM local on a communication date. UTC-based date selection would skip
-    // to the next cycle for any user west of UTC; local selection must not.
+    // to the next cycle for offsets of UTC-3 or further west (21:00 local is
+    // already tomorrow in UTC there); local selection must not.
     const eveningOfComm = new Date(2026, 6, 29, 21, 0, 0);
     const s = calculateCompliance([], mkSettings(), eveningOfComm);
     expect(s.nextDeliberation).toBe('2026-07-29');

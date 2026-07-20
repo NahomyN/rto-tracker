@@ -30,6 +30,7 @@ function mkStatus(overrides: Partial<ComplianceStatus>): ComplianceStatus {
     weeksElapsedInWindow: 13,
     weeksRemainingInWindow: 0,
     currentPacePerWeek: 0,
+    eligibleDaysRemaining: 0,
     projectedTotal: 0,
     projectedCompliant: false,
     surplusDays: -20,
@@ -144,6 +145,7 @@ describe('calculateCompliance', () => {
     const badges = mkBadges(['2026-07-15', '2026-07-16']);
     const s = calculateCompliance(badges, mkSettings(), TODAY);
     expect(s.projectedTotal).toBe(2);
+    expect(s.eligibleDaysRemaining).toBe(0);
     expect(s.projectedCompliant).toBe(false);
   });
 
@@ -230,6 +232,8 @@ describe('hardening: deliberation boundary and forward projection', () => {
     expect(s.currentPacePerWeek).toBe(1.3);
     expect(s.projectedTotal).toBe(17);
     expect(s.projectedCompliant).toBe(false);
+    expect(s.eligibleDaysRemaining).toBe(11);
+    expect(getRequiredPace(s.badgeInsInWindow, s.required, s.eligibleDaysRemaining / 5)).toBe(2.7);
   });
 
   test('warning urgency end-to-end: behind today but projected to make it', () => {
@@ -247,5 +251,32 @@ describe('hardening: deliberation boundary and forward projection', () => {
     expect(s.isCompliant).toBe(false);
     expect(s.projectedCompliant).toBe(true);
     expect(getUrgencyLevel(s)).toBe('warning');
+  });
+
+  test('schedule mode clamps the projection horizon at the official window end', () => {
+    // From 2026-07-01 in schedule mode: window 2026-04-20..2026-07-17,
+    // dataPull 2026-07-20. Only 10 of the 14 badges fall inside the window
+    // (the four early-April dates precede windowStart).
+    // Eligible days elapsed Apr 20..Jul 1 = 43 (9 Apr + 15 May + 19 Jun + 0 Jul).
+    // pace = 10/(43/5) = 1.1628 -> 1.2 rounded.
+    // Horizon clamps to Jul 17 (not the Jul 20 data pull):
+    // eligible days Jul 2..Jul 17 = 12 weekdays - 2 closure days = 10.
+    // projectedTotal = 10 + (1.1628/5)*10 = 12.33 -> 12 (unclamped would be 13).
+    const badges = mkBadges([
+      '2026-04-07', '2026-04-08', '2026-04-14', '2026-04-15',
+      '2026-04-21', '2026-04-22', '2026-04-28', '2026-04-29',
+      '2026-05-05', '2026-05-06', '2026-05-12', '2026-05-13',
+      '2026-06-02', '2026-06-03',
+    ]);
+    const s = calculateCompliance(
+      badges,
+      mkSettings({ windowMode: 'schedule' }),
+      parseLocalDate('2026-07-01')
+    );
+    expect(s.badgeInsInWindow).toBe(10);
+    expect(s.currentPacePerWeek).toBe(1.2);
+    expect(s.eligibleDaysRemaining).toBe(10);
+    expect(s.projectedTotal).toBe(12);
+    expect(s.weeksRemainingInWindow).toBe(2.3);
   });
 });

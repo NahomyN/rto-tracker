@@ -66,7 +66,7 @@ export default function DashboardScreen({
   const requiredPace = getRequiredPace(
     status.badgeInsInWindow,
     status.required,
-    status.weeksRemainingInWindow
+    status.eligibleDaysRemaining / 5
   );
 
   const handleCheckIn = async () => {

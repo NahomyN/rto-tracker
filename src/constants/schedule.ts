@@ -68,6 +68,8 @@ export const EXCLUSION_ENTRIES: ExclusionEntry[] = [
   { start: '2026-11-23', end: '2026-11-27', label: 'Thanksgiving Week', type: 'closure' },
 ];
 
+// Sanctioned toISOString exception: operates only on self-constructed
+// UTC-midnight dates (never device-local "now"), so it is timezone-independent.
 function toUTCDateString(d: Date): string {
   return d.toISOString().split('T')[0];
 }

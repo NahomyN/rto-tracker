@@ -32,6 +32,7 @@ export interface ComplianceStatus {
   weeksElapsedInWindow: number;
   weeksRemainingInWindow: number;
   currentPacePerWeek: number;
+  eligibleDaysRemaining: number; // eligible business days from tomorrow to the projection horizon
   projectedTotal: number;
   projectedCompliant: boolean;
   surplusDays: number; // positive = wiggle room, negative = deficit

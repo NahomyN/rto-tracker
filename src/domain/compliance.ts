@@ -58,11 +58,17 @@ export function calculateCompliance(
 
   const scheduled = getNextScheduledDeliberation(fromDate);
 
-  // Project forward over eligible days until the next data pull.
+  // Project forward over eligible days until the next data pull — clamped, in
+  // schedule mode, at the official window end (badge-ins between windowEnd and
+  // the data pull cannot count toward the cycle).
   const dataPullStr = scheduled ? scheduled.dataPull : todayStr;
+  const horizonStr =
+    bounds.mode === 'schedule' && bounds.fullEndStr < dataPullStr
+      ? bounds.fullEndStr
+      : dataPullStr;
   const tomorrowStr = toLocalDateString(addDays(fromDate, 1));
   const eligibleDaysRemaining =
-    dataPullStr > todayStr ? countEligibleBusinessDays(tomorrowStr, dataPullStr) : 0;
+    horizonStr > todayStr ? countEligibleBusinessDays(tomorrowStr, horizonStr) : 0;
 
   const windowStartDate = parseLocalDate(bounds.startStr);
   const weeksElapsed = Math.max(1, (fromDate.getTime() - windowStartDate.getTime()) / WEEK_MS);
@@ -99,6 +105,7 @@ export function calculateCompliance(
     weeksElapsedInWindow: Math.round(weeksElapsed * 10) / 10,
     weeksRemainingInWindow: Math.round(weeksRemaining * 10) / 10,
     currentPacePerWeek: Math.round(currentPacePerWeek * 10) / 10,
+    eligibleDaysRemaining,
     projectedTotal: Math.round(projectedTotal),
     projectedCompliant,
     surplusDays,

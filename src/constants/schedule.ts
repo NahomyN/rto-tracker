@@ -1,3 +1,5 @@
+import { toLocalDateString } from '../domain/dates';
+
 /**
  * Hardcoded deliberation schedule from the official RTO policy.
  * Each entry represents one compliance check cycle.
@@ -32,7 +34,7 @@ export const DELIBERATION_SCHEDULE: DeliberationEntry[] = [
 export function getNextScheduledDeliberation(
   fromDate: Date = new Date()
 ): DeliberationEntry | null {
-  const today = fromDate.toISOString().split('T')[0];
+  const today = toLocalDateString(fromDate);
   return DELIBERATION_SCHEDULE.find((entry) => entry.communication >= today) ?? null;
 }
 

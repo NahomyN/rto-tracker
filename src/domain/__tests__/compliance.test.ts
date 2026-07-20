@@ -85,7 +85,12 @@ describe('getWindowBounds — schedule mode', () => {
       mkSettings({ windowMode: 'schedule' }),
       parseLocalDate('2027-02-01')
     );
-    expect(b.mode).toBe('rolling');
+    expect(b).toEqual({
+      startStr: '2026-11-02',
+      endStr: '2027-02-01',
+      fullEndStr: '2027-02-01',
+      mode: 'rolling',
+    });
   });
 });
 
@@ -192,5 +197,54 @@ describe('hasBadgeInForDate', () => {
     const badges = mkBadges(['2026-07-20']);
     expect(hasBadgeInForDate(badges, '2026-07-20')).toBe(true);
     expect(hasBadgeInForDate(badges, '2026-07-21')).toBe(false);
+  });
+});
+
+describe('hardening: deliberation boundary and forward projection', () => {
+  test('selects the cycle whose communication date is today, even in the evening', () => {
+    // 9 PM local on a communication date. UTC-based date selection would skip
+    // to the next cycle for any user west of UTC; local selection must not.
+    const eveningOfComm = new Date(2026, 6, 29, 21, 0, 0);
+    const s = calculateCompliance([], mkSettings(), eveningOfComm);
+    expect(s.nextDeliberation).toBe('2026-07-29');
+    expect(s.daysUntilDeliberation).toBe(0);
+  });
+
+  test('projects forward over eligible days when the data pull is in the future', () => {
+    // From 2026-07-01 (rolling window 2026-04-01..2026-07-01):
+    // eligible business days elapsed = 56 (66 weekdays - 2 holidays
+    // (May 25, Jun 19) - 5 closure days May 18-22 - 3 closure days Jun 29-Jul 1).
+    // 14 badge-ins -> pace = 14/(56/5) = 1.25 days/week.
+    // Eligible days remaining Jul 2..Jul 20 (dataPull) = 13 weekdays - 2
+    // closure days (Jul 2-3) = 11.
+    // projectedTotal = 14 + (1.25/5)*11 = 16.75 -> rounds to 17.
+    const badges = mkBadges([
+      '2026-04-07', '2026-04-08', '2026-04-14', '2026-04-15',
+      '2026-04-21', '2026-04-22', '2026-04-28', '2026-04-29',
+      '2026-05-05', '2026-05-06', '2026-05-12', '2026-05-13',
+      '2026-06-02', '2026-06-03',
+    ]);
+    const s = calculateCompliance(badges, mkSettings(), parseLocalDate('2026-07-01'));
+    expect(s.badgeInsInWindow).toBe(14);
+    expect(s.currentPacePerWeek).toBe(1.3);
+    expect(s.projectedTotal).toBe(17);
+    expect(s.projectedCompliant).toBe(false);
+  });
+
+  test('warning urgency end-to-end: behind today but projected to make it', () => {
+    const badges = mkBadges([
+      '2026-04-07', '2026-04-08', '2026-04-14', '2026-04-15',
+      '2026-04-21', '2026-04-22', '2026-04-28', '2026-04-29',
+      '2026-05-05', '2026-05-06', '2026-05-12', '2026-05-13',
+      '2026-06-02', '2026-06-03',
+    ]);
+    const s = calculateCompliance(
+      badges,
+      mkSettings({ requiredDays: 15 }),
+      parseLocalDate('2026-07-01')
+    );
+    expect(s.isCompliant).toBe(false);
+    expect(s.projectedCompliant).toBe(true);
+    expect(getUrgencyLevel(s)).toBe('warning');
   });
 });
